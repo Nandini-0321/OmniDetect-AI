@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Left Column: Camera Feed -->
+    <div class="dashboard-left">
+        <section class="glass-card">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="section-title">
+                    <i class="fas fa-video text-[var(--primary)]"></i> Live Detection Stream
+                </h2>
+                <div id="webcam-status-badge" class="badge badge-offline">
+                    <div class="w-1.5 h-1.5 rounded-full bg-red-500"></div>
+                    Offline
+                </div>
+            </div>
+            <p class="section-subtitle mb-4">Real-time object tracking via your system camera</p>
+
+            <!-- Status Bar & Controls (Outside Video) -->
+            <div class="flex items-center justify-between mb-4">
+                <div id="video-overlay" class="hidden fade-in">
+                    <div class="bg-[var(--bg-main)] px-4 py-2 rounded-xl border border-[var(--border)] flex items-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                            <span class="text-[10px] text-[var(--text-secondary)] font-extrabold uppercase tracking-widest">Active Stream</span>
+                        </div>
+                        <div class="w-px h-4 bg-[var(--border)]"></div>
+                        <div class="flex items-center gap-1.5">
+                            <i class="fas fa-bolt text-yellow-500 text-[10px]"></i>
+                            <span id="fps-counter" class="text-[10px] text-[var(--text-secondary)] font-extrabold tracking-widest">00 FPS</span>
+                        </div>
+                        <div class="w-px h-4 bg-[var(--border)]"></div>
+                        <div class="flex items-center gap-1.5">
+                            <i class="fas fa-box text-blue-500 text-[10px]"></i>
+                            <span id="current-count" class="text-[10px] text-[var(--text-secondary)] font-extrabold tracking-widest">0 OBJECTS</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="toggle-fullscreen" class="ml-auto w-10 h-10 bg-[var(--bg-main)] text-[var(--text-secondary)] rounded-xl border border-[var(--border)] flex items-center justify-center transition-all hover:bg-[var(--bg-card)] hover:scale-105" title="Toggle Fullscreen">
+                    <i class="fas fa-expand"></i>
+                </button>
+            </div>
+
+            <!-- THE CLEAN VIDEO CONTAINER -->
+            <div id="live-video-container" class="video-container shadow-2xl">
+                <video id="webcam-video" autoplay muted playsinline class="hidden"></video>
+                <canvas id="output-canvas" class="hidden"></canvas>
+                
+                <!-- Inner Placeholder for Stopped State -->
+                <div id="video-off-placeholder" class="video-placeholder flex">
+                    <div class="flex flex-col items-center gap-2">
+                        <i class="fas fa-video-slash text-2xl opacity-20"></i>
+                        <span class="text-xs font-bold uppercase tracking-widest opacity-20">System Offline</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-section mt-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-[var(--bg-main)] p-4 rounded-xl border border-[var(--border)]">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-[9px] font-extrabold uppercase tracking-widest text-[var(--text-muted)]">Confidence</label>
+                            <span id="conf-value" class="text-xs font-bold text-[var(--primary)]">50%</span>
+                        </div>
+                        <input type="range" id="conf-slider" min="10" max="95" value="50" class="custom-slider !h-1">
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="start-webcam" class="btn-primary flex-1 py-3 text-sm">
+                            <i class="fas fa-play"></i> Start
+                        </button>
+                        <button id="stop-webcam" class="btn-primary !bg-red-500 hover:!bg-red-600 flex-1 py-3 text-sm hidden">
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Right Column: Stats & System -->
+    <div class="dashboard-right">
+        <!-- Detection Stats -->
+        <section class="glass-card">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-[var(--text-muted)] mb-4 flex items-center gap-2">
+                <i class="fas fa-chart-pie text-[var(--primary)]"></i> Session Metrics
+            </h3>
+            <div class="stats-grid">
+                <div class="stat-item blue">
+                    <p class="stat-label">Max Objects</p>
+                    <p id="stat-max-count" class="stat-value text-lg">0</p>
+                </div>
+                <div class="stat-item green">
+                    <p class="stat-label">Avg. Conf</p>
+                    <p id="stat-conf" class="stat-value text-lg">0%</p>
+                </div>
+                <div class="stat-item purple col-span-2">
+                    <p class="stat-label">Most Detected</p>
+                    <p id="stat-top" class="stat-value text-lg">—</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Info -->
+        <section class="glass-card bg-slate-900 border-none overflow-hidden group">
+            <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-150 transition-transform duration-700">
+                <i class="fas fa-microchip text-6xl text-blue-400"></i>
+            </div>
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-tachometer-alt text-blue-400 text-xs"></i>
+                    </div>
+                    <h3 class="text-xs font-bold text-white tracking-wide">AI Engine</h3>
+                </div>
+                <p class="text-[10px] text-slate-400 leading-relaxed mb-4">
+                    Real-time analysis powered by <span class="text-blue-400 font-semibold">VisionAI Core</span>. 
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-slate-800 text-slate-400 text-[8px] font-extrabold rounded uppercase tracking-wider border border-slate-700/50">TensorRT</span>
+                    <span class="px-2 py-1 bg-slate-800 text-slate-400 text-[8px] font-extrabold rounded uppercase tracking-wider border border-slate-700/50">YOLOv8s</span>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

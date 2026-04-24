@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Left Column: Single Image Display -->
+    <div class="lg:col-span-8 space-y-6">
+        <section class="glass-card">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="section-title">
+                    <i class="fas fa-image text-[var(--primary)]"></i> Image Analysis
+                </h2>
+                <div id="processing-status" class="hidden">
+                    <span class="flex items-center gap-2 text-xs font-bold text-[var(--primary)] animate-pulse">
+                        <i class="fas fa-spinner fa-spin"></i> Analyzing...
+                    </span>
+                </div>
+            </div>
+            <p class="section-subtitle">Upload an image for instant object detection with precise bounding boxes</p>
+            
+            <!-- Upload Area -->
+            <div id="upload-area" class="upload-area mb-6">
+                <div class="flex flex-col items-center">
+                    <div class="w-16 h-16 bg-[var(--bg-card)] rounded-2xl flex items-center justify-center mb-4 border border-[var(--border)] shadow-sm">
+                        <i class="fas fa-cloud-upload-alt text-[var(--primary)] text-2xl"></i>
+                    </div>
+                    <p class="text-sm font-bold mb-1">Click to upload or drag image</p>
+                    <p class="text-xs text-[var(--text-muted)] font-medium">PNG, JPG, JPEG, WEBP</p>
+                    <input type="file" id="file-input" class="hidden" accept="image/*">
+                </div>
+            </div>
+
+            <!-- Single Image Preview Container -->
+            <div id="image-container" class="hidden fade-in">
+                <div class="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-slate-950 flex justify-center items-center group min-h-[300px]">
+                    <img id="active-image" src="" alt="Detection Result" class="max-w-full h-auto object-contain">
+                    
+                    <!-- Loader Overlay -->
+                    <div id="image-loader" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm flex flex-col items-center justify-center hidden">
+                        <i class="fas fa-circle-notch fa-spin text-white text-3xl mb-4"></i>
+                        <p class="text-white text-sm font-bold tracking-widest uppercase">Detecting Objects...</p>
+                    </div>
+                    
+                    <!-- Action Overlay -->
+                    <div class="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button id="download-btn" class="w-10 h-10 bg-white/90 backdrop-blur text-slate-900 rounded-lg flex items-center justify-center shadow-lg hover:bg-white" title="Download Result">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mt-4 flex items-center justify-between bg-[var(--bg-main)] p-4 rounded-xl border border-[var(--border)]">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-blue-500/10 rounded flex items-center justify-center">
+                            <i class="fas fa-file-image text-blue-500 text-sm"></i>
+                        </div>
+                        <span id="file-name" class="text-sm font-semibold text-[var(--text-secondary)] truncate max-w-[300px]">image.jpg</span>
+                    </div>
+                    <button id="reupload-btn" class="text-xs font-bold uppercase text-[var(--primary)] hover:underline">
+                        Upload Different Image
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Right Column: Analysis Report -->
+    <div class="lg:col-span-4 space-y-6">
+        <section class="glass-card">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-sm font-bold uppercase tracking-widest text-[var(--text-muted)]">Analysis Report</h3>
+                <i class="fas fa-chart-bar text-[var(--text-muted)]"></i>
+            </div>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fas fa-box"></i></div>
+                        <div class="stat-content">
+                            <span class="stat-label">Total Objects</span>
+                            <span id="report-total-objects" class="stat-value">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fas fa-percentage"></i></div>
+                        <div class="stat-content">
+                            <span class="stat-label">Avg. Confidence</span>
+                            <span id="report-avg-conf" class="stat-value">0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="fas fa-star"></i></div>
+                        <div class="stat-content">
+                            <span class="stat-label">Most Frequent</span>
+                            <span id="report-top-object" class="stat-value">—</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="fas fa-clock"></i></div>
+                        <div class="stat-content">
+                            <span class="stat-label">Processing Time</span>
+                            <span id="report-process-time" class="stat-value">0ms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detection Details -->
+                <div class="mt-8 pt-6 border-t border-[var(--border)]">
+                    <h4 class="text-[10px] font-extrabold uppercase tracking-widest text-[var(--text-muted)] mb-4">
+                        Detected Classes
+                    </h4>
+                    <div id="class-breakdown" class="space-y-2">
+                        <p class="text-center py-4 text-xs text-[var(--text-muted)] opacity-50">No data available</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
